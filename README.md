@@ -5,10 +5,10 @@ A peer-to-peer social feed in the browser: posts with pictures and video, likes 
 | Part | What it does here |
 | --- | --- |
 | [PeerPigeon](https://github.com/PeerPigeon/PeerPigeon) | The mesh between browsers, and its signed, synced storage |
-| [freertc](https://github.com/draeder/freertc) | The relays that introduce browsers to each other (signaling only) |
+| [freertc](https://github.com/PeerPigeon/freertc) | The relays that introduce browsers to each other (signaling only) |
 | PigeonFS (PeerPigeon's storage servers) | Keeps the feed while nobody is online, and holds pictures and video |
 | [PigeonIdP](https://github.com/PeerPigeon/PigeonIdP) | Accounts: one name on every device. The same accounts as PigeonChess |
-| [unsea](https://github.com/draeder/unsea) | Keys, signatures and encryption (P-256 with ML-DSA-65 and ML-KEM-768) |
+| [unsea](https://github.com/PeerPigeon/unsea) | Keys, signatures and encryption (P-256 with ML-DSA-65 and ML-KEM-768) |
 
 It looks like the rest of the family too: Vue 3, the Archivo typeface, and PigeonChess's stylesheet.
 

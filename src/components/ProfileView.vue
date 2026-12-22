@@ -4,9 +4,9 @@
     <div class="card head">
       <span class="avatar big" :style="{ background: hueOf(who) }" aria-hidden="true">{{ initial(name) }}</span>
       <div class="who">
-        <h1 class="name">{{ shortName }}<span v-if="isAccount(who)" class="tick" title="An account name, checked">✓</span></h1>
+        <h1 class="name">{{ shortName }}<span v-if="accountPage" class="tick" title="An account name, checked">✓</span></h1>
         <!-- An account's key is never shown, not even part of it (working rules): only a guest's. -->
-        <p v-if="isAccount(who)" class="handle">Account</p>
+        <p v-if="accountPage" class="handle">Account</p>
         <p v-else class="handle" :title="who">Guest · key {{ who.slice(0, 10) }}…</p>
         <p v-if="profile?.bio" class="bio">{{ profile.bio }}</p>
         <p class="counts">
@@ -90,9 +90,13 @@ watch(() => props.who, () => { tab.value = 'posts'; limit.value = 50; error.valu
 
 const self = computed(() => props.who === signer.value)
 const profile = computed(() => profileOf(props.who))
-const name = computed(() => nameOf(props.who))
+// Your own page while signed in: the account you're signed in with, at once (not only once your profile
+// has come back from the mesh: it said Guest until then).
+const ownAccount = computed(() => (self.value && account.value ? account.value.alias : null))
+const accountPage = computed(() => !!ownAccount.value || isAccount(props.who))
+const name = computed(() => ownAccount.value ?? nameOf(props.who))
 // The heading: their name alone (the key is on the line under it), "Guest" when they gave none.
-const shortName = computed(() => (isAccount(props.who) ? name.value : profile.value?.name || 'Guest'))
+const shortName = computed(() => (accountPage.value ? name.value : profile.value?.name || 'Guest'))
 const mine = computed(() => postsBy(props.who))
 const friends = computed(() => friendsOfPerson(props.who))
 const isMuted = computed(() => muted.value.has(props.who))

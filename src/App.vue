@@ -111,6 +111,11 @@ const chatWith = ref<string | null>(null)
 const go = (next: Exclude<View, 'profile'>) => { navigate({ view: next, who: null }); showMenu.value = false; if (next !== 'messages') chatWith.value = null }
 const openMessages = (who: string) => { chatWith.value = who; navigate({ view: 'messages', who: null }); showMenu.value = false }
 // "You": your own profile; until this page has keys, the sheet to pick a name or sign in.
+// Logging in or out while on your own profile: the page moves to who you are now. It stayed on the guest
+// profile you came from, which then counted as someone else's (Dan, Dec 22: "still shows guest after login").
+watch(signer, (now, before) => {
+  if (now && before && now !== before && view.value === 'profile' && route.value.who === before) openProfile(now)
+})
 const openOwnProfile = () => { showMenu.value = false; if (signer.value) openProfile(signer.value); else { accountStart.value = undefined; showAccount.value = true } }
 
 // The friends feed: friends' posts and this page's own.

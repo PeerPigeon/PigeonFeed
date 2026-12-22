@@ -62,7 +62,7 @@
       </section>
 
       <section v-else-if="view === 'profile' && route.who" class="column">
-        <ProfileView :who="route.who" :now="now" @message="openMessages" @account="showAccount = true" />
+        <ProfileView :who="route.who" :now="now" @message="openMessages" @account="accountStart = undefined; showAccount = true" @login="accountStart = 'login'; showAccount = true" />
       </section>
 
       <section v-else class="wide">
@@ -74,7 +74,7 @@
       PigeonFeed {{ build }} · peer to peer on <a href="https://github.com/PeerPigeon/PeerPigeon" target="_blank" rel="noopener">PeerPigeon</a>{{ relay ? ` · ${/relay/.test(relay) ? relay : `relay ${relay}`}` : '' }}
     </footer>
 
-    <AccountSheet v-if="showAccount" @close="showAccount = false" />
+    <AccountSheet v-if="showAccount" :start="accountStart" @close="showAccount = false" />
   </div>
 </template>
 
@@ -103,6 +103,7 @@ const { route } = useRoute()
 const view = computed<View>(() => route.value.view)
 const showMenu = ref(false)
 const showAccount = ref(false)
+const accountStart = ref<'login' | undefined>(undefined)
 const scope = ref<'all' | 'friends'>('all')
 const limit = ref(50)
 const chatWith = ref<string | null>(null)
@@ -110,7 +111,7 @@ const chatWith = ref<string | null>(null)
 const go = (next: Exclude<View, 'profile'>) => { navigate({ view: next, who: null }); showMenu.value = false; if (next !== 'messages') chatWith.value = null }
 const openMessages = (who: string) => { chatWith.value = who; navigate({ view: 'messages', who: null }); showMenu.value = false }
 // "You": your own profile; until this page has keys, the sheet to pick a name or sign in.
-const openOwnProfile = () => { showMenu.value = false; if (signer.value) openProfile(signer.value); else showAccount.value = true }
+const openOwnProfile = () => { showMenu.value = false; if (signer.value) openProfile(signer.value); else { accountStart.value = undefined; showAccount.value = true } }
 
 // The friends feed: friends' posts and this page's own.
 const all = computed(() => {

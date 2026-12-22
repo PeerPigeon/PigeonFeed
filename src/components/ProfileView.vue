@@ -5,7 +5,9 @@
       <span class="avatar big" :style="{ background: hueOf(who) }" aria-hidden="true">{{ initial(name) }}</span>
       <div class="who">
         <h1 class="name">{{ shortName }}<span v-if="isAccount(who)" class="tick" title="An account name, checked">✓</span></h1>
-        <p class="handle" :title="who">{{ isAccount(who) ? 'Account' : 'Guest' }} · key {{ who.slice(0, 10) }}…</p>
+        <!-- An account's key is never shown, not even part of it (working rules): only a guest's. -->
+        <p v-if="isAccount(who)" class="handle">Account</p>
+        <p v-else class="handle" :title="who">Guest · key {{ who.slice(0, 10) }}…</p>
         <p v-if="profile?.bio" class="bio">{{ profile.bio }}</p>
         <p class="counts">
           <span><b>{{ mine.posts.length }}</b> {{ mine.posts.length === 1 ? 'post' : 'posts' }}</span>
@@ -19,6 +21,9 @@
       <div class="actions">
         <template v-if="self">
           <button class="btn btn-go" @click="$emit('account')">Edit profile</button>
+          <!-- Signing in and out in plain sight on your own profile, not only inside Edit profile (Dan, Dec 22). -->
+          <button v-if="account" class="btn btn-stop" @click="act(logOut)">Log out</button>
+          <button v-else class="btn" @click="$emit('login')">Log in</button>
         </template>
         <template v-else>
           <button v-if="relation === 'none'" class="btn btn-go" @click="act(() => befriend(who))">Add friend</button>
@@ -68,13 +73,13 @@ import { computed, ref, watch } from 'vue'
 import PersonMark from './PersonMark.vue'
 import PostCard from './PostCard.vue'
 import { befriend, canMessage, friendsOfPerson, isAccount, nameOf, postsBy, profileOf, setMuted, unfriend, useFeed } from '@/composables/useFeed'
-import { useIdentity } from '@/composables/useIdentity'
+import { logOut, useIdentity } from '@/composables/useIdentity'
 import { hueOf, initial } from '@/utils/look'
 
 const props = defineProps<{ who: string; now: number }>()
-defineEmits<{ message: [who: string]; account: [] }>()
+defineEmits<{ message: [who: string]; account: []; login: [] }>()
 
-const { signer } = useIdentity()
+const { account, signer } = useIdentity()
 const { loaded, circle, muted } = useFeed()
 const tab = ref<'posts' | 'replies'>('posts')
 const limit = ref(50)

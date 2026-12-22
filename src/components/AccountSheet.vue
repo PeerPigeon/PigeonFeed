@@ -67,11 +67,12 @@ import { createAccount, logIn, logOut, useIdentity } from '@/composables/useIden
 import { setProfile, useFeed } from '@/composables/useFeed'
 import { MAX_BIO, MAX_NAME } from '@/utils/records'
 
+const props = defineProps<{ start?: 'login' }>()
 const emit = defineEmits<{ close: [] }>()
 const { account } = useIdentity()
 const { guestName, bio } = useFeed()
 
-const mode = ref<'guest' | 'login' | 'register'>('guest')
+const mode = ref<'guest' | 'login' | 'register'>(props.start ?? 'guest')
 const name = ref(guestName.value)
 const about = ref(bio.value)
 const username = ref((() => { try { return localStorage.getItem('pigeonfeed:username') ?? '' } catch { return '' } })())

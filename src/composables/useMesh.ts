@@ -8,7 +8,7 @@ import { PeerPigeonNode, type PeerPigeonKeyPair, type PeerPigeonStorage } from '
 import { FEED_KEYS } from '@/utils/records'
 import type { BlobStore } from '@/utils/media'
 
-export const DEFAULT_SIGNALING_URLS = ['wss://peer.ooo/ws']
+export const DEFAULT_SIGNALING_URLS = ['wss://peer.ooo/ws', 'wss://ef0d4c0a988ec0d2.decentralize.ooo:8443/ws']
 
 /**
  * The relays to start from: ?signal=<ws url>[,<ws url>…] in the page's address (a local relay, say), else

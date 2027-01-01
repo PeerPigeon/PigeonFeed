@@ -3,6 +3,7 @@
  * the page, in the room 'pigeonfeed' / <network>. Its storage replicates everything under pf/ (the feed's
  * records, utils/records.ts) and uses the mesh's storage servers (PigeonFS) for them and for media.
  */
+import { signingOf } from './signing'
 import { ref } from 'vue'
 import { PeerPigeonNode, type PeerPigeonKeyPair, type PeerPigeonStorage } from 'peerpigeon'
 import { FEED_KEYS } from '@/utils/records'
@@ -35,7 +36,7 @@ const relay = ref('')
 
 let node: PeerPigeonNode | null = null
 let started: Promise<void> | null = null
-let accountKeys: { pub: string; priv: string } | null = null
+let accountKeys: { pub: string; priv: string; qpub?: string; qpriv?: string } | null = null
 let timer: ReturnType<typeof setInterval> | null = null
 
 const refresh = () => {
@@ -105,8 +106,8 @@ export async function browserKeys(): Promise<Keys | null> {
 }
 
 /** Sign what this page writes as an account (after signing in); null: as this browser again. */
-export function signAs(keys: { pub: string; priv: string } | null): void {
-  accountKeys = keys?.pub && keys?.priv ? { pub: keys.pub, priv: keys.priv } : null
+export function signAs(keys: { pub: string; priv: string; qpub?: string; qpriv?: string } | null): void {
+  accountKeys = keys?.pub && keys?.priv ? signingOf(keys) : null
   node?.storage?.signAs(accountKeys)
 }
 
@@ -128,7 +129,7 @@ export const blobs: BlobStore = {
  * A room of its own on the storage servers (PigeonIdP's accounts, say). signingKeys: who signs what is
  * written there (an account's keys; by default this browser's). owner: only that key may write it.
  */
-export async function openRoom(name: string, options: { signingKeys?: { pub: string; priv: string } | null; owner?: string } = {}): Promise<PeerPigeonStorage> {
+export async function openRoom(name: string, options: { signingKeys?: { pub: string; priv: string; qpub?: string; qpriv?: string } | null; owner?: string; proofs?: 'transition' | 'required'; qpubOf?: (pub: string) => string | null } = {}): Promise<PeerPigeonStorage> {
   await started
   if (!node) throw new Error('Not connected')
   return node.openStorage(name, options)
